@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RELUCI IA</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f5f1e8;
+            color: #211d18;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: #181512;
+            color: white;
+            padding: 22px 7%;
+        }
+
+        header span {
+            color: #d8b36a;
+        }
+
+        main {
+            width: min(900px, 90%);
+            margin: 45px auto;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 0 12px 35px rgba(30, 24, 17, 0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        .subtitle {
+            color: #70675c;
+            margin-bottom: 30px;
+        }
+
+        form p {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d9d2c8;
+            border-radius: 9px;
+            font: inherit;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: #b88b3e;
+            outline: 3px solid rgba(184, 139, 62, 0.15);
+        }
+
+        button {
+            border: 0;
+            border-radius: 9px;
+            padding: 14px 22px;
+            background: #181512;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #b88b3e;
+        }
+
+        .resultados {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #e5ded4;
+        }
+
+        .resultado {
+            margin-top: 18px;
+            padding: 20px;
+            background: #faf8f3;
+            border-left: 4px solid #b88b3e;
+            border-radius: 8px;
+        }
+
+        .resultado h3 {
+            margin-top: 0;
+            color: #8c6528;
+        }
+
+        .resultado p {
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <strong>RELUCI <span>IA</span></strong>
+    </header>
+
+    <main>
+        <section class="panel">
+            <h1>Generador de contenido</h1>
+
+            <p class="subtitle">
+                Ingresá los datos del producto para crear sus publicaciones.
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+
+                <button type="submit">
+                    Generar contenido
+                </button>
+            </form>
+            {% if resultado %}
+                <section class="resultados">
+                    <h2>Contenido generado</h2>
+
+                    <article class="resultado">
+                        <h3>Publicación para Instagram</h3>
+
+                        <p id="contenido-instagram">
+                            {{ resultado.instagram|linebreaksbr }}
+
+                            {% for hashtag in resultado.hashtags %}
+                                {{ hashtag }}
+                            {% endfor %}
+                            <br>
+                        </p>
+                        <button type="button" onclick="copiarContenido('contenido-instagram', this)">Copiar contenido</button>
+                    </article>
+
+                    <article class="resultado">
+                        <h3>Publicación para historia de Instagram</h3>
+
+                        <p>
+                            {{ resultado.historia|linebreaksbr }}
+                        </p>
+                    </article>
+
+                    <article class="resultado">
+                        <h3>Publicación para Shopify</h3>
+
+                        <p>
+                            {{ resultado.shopify|linebreaksbr }}
+                        </p>
+                    </article>
+
+                    <article class="resultado">
+                        <h3>Publicación para WhatsApp</h3>
+
+                        <p>
+                            {{ resultado.whatsapp|linebreaksbr }}
+                        </p>
+                    </article>
+
+                    <article class="resultado">
+                        <h3>Beneficios</h3>
+
+                        <ul>
+                            {% for beneficio in resultado.beneficios %}
+                                <li>{{ beneficio }}</li>
+                            {% endfor %}
+                        </ul>
+                    </article>
+
+                    <article class="resultado">
+                        <h3>Títulos para reels</h3>
+
+                        <ol>
+                            {% for titulo in resultado.titulos_reel %}
+                                <li>{{ titulo }}</li>
+                            {% endfor %}
+                        </ol>
+                    </article>
+                </section>
+            {% endif %}
+        </section>
+    </main>
+    <script>
+    function copiarContenido(idElemento, boton) {
+        const elemento = document.getElementById(idElemento);
+        const contenido = elemento.innerText;
+
+        navigator.clipboard.writeText(contenido);
+
+        boton.innerText = "¡Copiado!";
+
+        setTimeout(function () {
+            boton.innerText = "Copiar publicación";
+        }, 2000);
+    }
+</script>
+</body>
+</html>
